@@ -44,6 +44,15 @@ Full normative detail: [`.agents/rules/10-smtgit-project-conventions.md`](.agent
 - Single-repo pull failure does not abort the batch; CLI aggregates exit status.
 - Every subcommand must provide `help`.
 
+### Implementation Philosophy
+
+All implementation work MUST follow
+[Implementation Minimalism](.agents/rules/11-implementation-minimalism.md).
+
+Prefer the smallest complete solution that satisfies current requirements.
+Do not introduce speculative abstractions, unnecessary documentation,
+or boilerplate code.
+
 ## Discovery expectations
 
 Before changing behavior or docs:

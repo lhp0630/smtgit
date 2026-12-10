@@ -29,6 +29,7 @@ These specifications expand [`AGENTS.md`](../../AGENTS.md). Prefer linking from 
 | [08-document-lifecycle.md](08-document-lifecycle.md) | Versioning, research vs implementation reports, historical integrity |
 | [09-community-governance.md](09-community-governance.md) | Human authority and public communication |
 | [10-smtgit-project-conventions.md](10-smtgit-project-conventions.md) | smtgit-specific architecture and docs rules (extracted from legacy `AGENTS.md`) |
+| [11-implementation-minimalism.md](11-implementation-minimalism.md) | Smallest complete implementation: no speculative abstractions, minimal docs and comments |
 
 ## Templates
 

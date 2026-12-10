@@ -10,9 +10,10 @@ Cursor project rules do not auto-load `.agents/rules/` as `.mdc` files. This fil
 ## Canonical locations
 
 - `@AGENTS.md` — agent entry point and constraint summary (always follow)
-- `@.agents/rules/` — detailed reusable rules (`00`–`10`; start from `@.agents/rules/README.md`)
+- `@.agents/rules/` — detailed reusable rules (`00`–`11`; start from `@.agents/rules/README.md`)
 - `@.agents/templates/` — documentation / RFC / review templates
 - Project-specific architecture: `@.agents/rules/10-smtgit-project-conventions.md`
+- Implementation minimalism: `@.agents/rules/11-implementation-minimalism.md`
 
 ## When to read which rules
 
@@ -20,6 +21,7 @@ Cursor project rules do not auto-load `.agents/rules/` as `.mdc` files. This fil
 |------|------|
 | Any change | `AGENTS.md`; apply source-of-truth hierarchy there |
 | Code / CLI / layout | `10-smtgit-project-conventions.md` |
+| Implementation / refactor / maintenance | `11-implementation-minimalism.md` |
 | Docs / README | `02`, `04`, `05` |
 | RFCs | `03`, `09`; use `RFCs/TEMPLATE.md` |
 | Evidence / review / lifecycle | `01`, `06`, `07`, `08` |
