@@ -1,6 +1,6 @@
 # Sync repositories
 
-Use `sync` to find Git repositories under a target directory and run `git sync --prune` in each one.
+Use `sync` to find Git repositories under a target directory and run `git pull --prune` in each one.
 
 ## Requirements
 
@@ -40,7 +40,7 @@ projects/
 
 | Target passed with `--path` | `--sdepth 1` (default) | `--sdepth 0` |
 |---|---|---|
-| A Git repository root | Sync that repository only. | Pull it and all nested repositories. |
+| A Git repository root | Sync that repository only. | Sync it and all nested repositories. |
 | A directory that is not a Git repository root | Find and sync first-level repositories below it. | Find and sync repositories at all nested levels. |
 
 A path inside a repository is not treated as the repository root. The target must be the worktree root for the first row to apply.
@@ -80,9 +80,9 @@ bash smtgit.sh help sync
 bash smtgit.sh sync --help
 ```
 
-## Pull behavior and limitations
+## Sync behavior and limitations
 
-- smtgit runs `git sync --prune` in each discovered repository with `--prune` enabled. Merge, rebase, and fast-forward behavior follows that repository's Git configuration.
+- smtgit runs `git pull --prune` in each discovered repository. Merge, rebase, and fast-forward behavior follows that repository's Git configuration.
 - A failed sync does not stop the batch. smtgit continues with the remaining repositories and reports the number of successful and failed syncs.
 - Directories whose names begin with a dot are not scanned. Repositories inside hidden directories are therefore not discovered.
 - The target must exist and be a directory.
