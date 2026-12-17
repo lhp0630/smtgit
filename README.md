@@ -1,6 +1,6 @@
 # smtgit
 
-**smtgit finds Git repositories by nesting depth and runs `git sync --prune` on them in batches.**
+**smtgit finds Git repositories by nesting depth and runs `git pull --prune` on them in batches.**
 
 Use it when a directory contains multiple repositories, or when a repository contains nested repositories or submodules. Instead of recursively pulling every repository it encounters, smtgit lets you control how deeply it searches.
 
@@ -39,7 +39,7 @@ bash smtgit.sh help
 bash smtgit.sh help sync
 ```
 
-Pull the first-level repositories under a directory:
+Sync the first-level repositories under a directory:
 
 ```bash
 bash smtgit.sh sync -p "$HOME/projects"
@@ -55,8 +55,8 @@ For example, a repository nested inside another repository is one additional Git
 
 | Target passed with `-p` | `--sdepth 1` (default) | `--sdepth 0` |
 |---|---|---|
-| A Git worktree root | Pull that repository only. | Pull it, then discover and pull nested repositories. |
-| A directory that is not a Git worktree root | Discover and pull first-level repositories below it. | Discover and sync repositories at all nested levels. |
+| A Git worktree root | Sync that repository only. | Sync it, then discover and sync nested repositories. |
+| A directory that is not a Git worktree root | Discover and sync first-level repositories below it. | Discover and sync repositories at all nested levels. |
 
 ## Usage
 
@@ -74,16 +74,16 @@ bash smtgit.sh sync -p <path> [--sdepth <0|1>]
 Examples:
 
 ```bash
-# Pull first-level repositories under a directory
+# Sync first-level repositories under a directory
 bash smtgit.sh sync -p /path/to/projects
 
 # Explicitly set the default discovery depth
 bash smtgit.sh sync -p /path/to/projects --sdepth 1
 
-# Pull the current repository only
+# Sync the current repository only
 bash smtgit.sh sync -p .
 
-# Pull the current repository and all nested repositories
+# Sync the current repository and all nested repositories
 bash smtgit.sh sync -p . --sdepth 0
 ```
 
@@ -92,7 +92,7 @@ See [docs/sync.md](docs/sync.md) for complete command behavior, discovery rules,
 ## Safety and Limitations
 
 - smtgit runs `git pull --prune` in each discovered repository. It does not run `reset` or `clean`.
-- smtgit passes `--prune` to `git pull`; merge, rebase, and fast-forward behavior follows each repository's Git configuration. Merge, rebase, and fast-forward behavior follows each repository's Git configuration.
+- smtgit passes `--prune` to `git pull`; merge, rebase, and fast-forward behavior follows each repository's Git configuration.
 - A failed sync does not stop the batch. smtgit processes the remaining repositories and exits with status `1` if any sync fails.
 - Hidden directories are not scanned, so repositories inside directories whose names begin with `.` are not discovered.
 - The current CLI accepts only `--sdepth 0` and `--sdepth 1`.
