@@ -34,9 +34,9 @@ EOF
 
 usage_sync() {
   cat <<'EOF'
-Usage: smtgit.sh pull -p <path> [--sdepth <0|1>]
+Usage: smtgit.sh sync -p <path> [--sdepth <0|1>]
 
-Pull Git repositories discovered under <path>.
+Sync Git repositories discovered under <path>.
 
 Options:
   -p, --path <path>   Target directory (required). Absolute path, relative
@@ -49,25 +49,25 @@ Options:
 
 Path semantics:
   If <path> is itself a Git worktree root:
-    - Always pull <path>.
+    - Always sync <path>.
     - Nested repos are scanned only when --sdepth 0.
   If <path> is not a Git worktree root:
-    - Discover child Git repos according to --sdepth and pull each.
+    - Discover child Git repos according to --sdepth and sync each.
 
 Examples:
-  # Container of repos: pull first-level Git repos only
+  # Container of repos: sync first-level Git repos only
   bash smtgit.sh sync -p /path/to
 
   # Same, explicit default depth
   bash smtgit.sh sync -p /path/to --sdepth 1
 
-  # Current directory is a repo: pull it; with 0 also pull nested repos
+  # Current directory is a repo: sync it; with 0 also sync nested repos
   bash smtgit.sh sync -p .
   bash smtgit.sh sync -p . --sdepth 0
 
 Example tree (--sdepth 1 on a container):
   /path/to
-    example_repo/          <- has .git → pull
+    example_repo/          <- has .git → sync
       .git
       submodules/
         nested/            <- has .git → skipped when sdepth is 1
@@ -121,7 +121,7 @@ validate_sdepth() {
   esac
 }
 
-# Pull one repo; increment counters named by ok_var / fail_var.
+# Sync one repo; increment counters named by ok_var / fail_var.
 _sync_one() {
   local dir=$1
   local ok_var=$2
@@ -136,7 +136,7 @@ _sync_one() {
   fi
 }
 
-# Discover repos under root at sdepth and pull each (root itself is never included).
+# Discover repos under root at sdepth and sync each (root itself is never included).
 _sync_discovered() {
   local root=$1
   local sdepth=$2
