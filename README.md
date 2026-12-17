@@ -1,12 +1,12 @@
 # smtgit
 
-**smtgit finds Git repositories by nesting depth and runs `git pull` on them in batches.**
+**smtgit finds Git repositories by nesting depth and runs `git sync --prune` on them in batches.**
 
 Use it when a directory contains multiple repositories, or when a repository contains nested repositories or submodules. Instead of recursively pulling every repository it encounters, smtgit lets you control how deeply it searches.
 
 ## Why smtgit?
 
-- **Update a collection of repositories:** Pull repositories stored under a common directory.
+- **Update a collection of repositories:** Sync repositories stored under a common directory.
 - **Include nested repositories when needed:** Choose whether to update only the first level or all nested repositories and submodules.
 - **Keep the search scope predictable:** Set the Git-repository nesting depth instead of relying on ordinary directory depth.
 
@@ -15,7 +15,7 @@ Use it when a directory contains multiple repositories, or when a repository con
 - Finds Git worktree roots, including submodules.
 - Scans for nested Git repositories.
 - Controls discovery depth with `--sdepth`.
-- Continues after an individual pull fails and reports the batch result.
+- Continues after an individual sync fails and reports the batch result.
 - Uses Bash and the system Git installation; no additional runtime dependencies.
 
 ## Requirements
@@ -36,13 +36,13 @@ Show command help:
 
 ```bash
 bash smtgit.sh help
-bash smtgit.sh help pull
+bash smtgit.sh help sync
 ```
 
 Pull the first-level repositories under a directory:
 
 ```bash
-bash smtgit.sh pull -p "$HOME/projects"
+bash smtgit.sh sync -p "$HOME/projects"
 ```
 
 Replace `$HOME/projects` with the directory that contains your repositories.
@@ -56,12 +56,12 @@ For example, a repository nested inside another repository is one additional Git
 | Target passed with `-p` | `--sdepth 1` (default) | `--sdepth 0` |
 |---|---|---|
 | A Git worktree root | Pull that repository only. | Pull it, then discover and pull nested repositories. |
-| A directory that is not a Git worktree root | Discover and pull first-level repositories below it. | Discover and pull repositories at all nested levels. |
+| A directory that is not a Git worktree root | Discover and pull first-level repositories below it. | Discover and sync repositories at all nested levels. |
 
 ## Usage
 
 ```bash
-bash smtgit.sh pull -p <path> [--sdepth <0|1>]
+bash smtgit.sh sync -p <path> [--sdepth <0|1>]
 ```
 
 | Option | Description |
@@ -75,31 +75,31 @@ Examples:
 
 ```bash
 # Pull first-level repositories under a directory
-bash smtgit.sh pull -p /path/to/projects
+bash smtgit.sh sync -p /path/to/projects
 
 # Explicitly set the default discovery depth
-bash smtgit.sh pull -p /path/to/projects --sdepth 1
+bash smtgit.sh sync -p /path/to/projects --sdepth 1
 
 # Pull the current repository only
-bash smtgit.sh pull -p .
+bash smtgit.sh sync -p .
 
 # Pull the current repository and all nested repositories
-bash smtgit.sh pull -p . --sdepth 0
+bash smtgit.sh sync -p . --sdepth 0
 ```
 
-See [docs/pull.md](docs/pull.md) for complete command behavior, discovery rules, and exit codes.
+See [docs/sync.md](docs/sync.md) for complete command behavior, discovery rules, and exit codes.
 
 ## Safety and Limitations
 
-- smtgit runs `git pull` in each discovered repository. It does not run `reset` or `clean`.
-- No extra arguments are passed to `git pull`. Merge, rebase, and fast-forward behavior follows each repository's Git configuration.
-- A failed pull does not stop the batch. smtgit processes the remaining repositories and exits with status `1` if any pull fails.
+- smtgit runs `git pull --prune` in each discovered repository. It does not run `reset` or `clean`.
+- smtgit passes `--prune` to `git pull`; merge, rebase, and fast-forward behavior follows each repository's Git configuration. Merge, rebase, and fast-forward behavior follows each repository's Git configuration.
+- A failed sync does not stop the batch. smtgit processes the remaining repositories and exits with status `1` if any sync fails.
 - Hidden directories are not scanned, so repositories inside directories whose names begin with `.` are not discovered.
 - The current CLI accepts only `--sdepth 0` and `--sdepth 1`.
 
 ## Documentation
 
-- [Pull command reference](docs/pull.md)
+- [Sync command reference](docs/sync.md)
 - [Contributor and agent guidance](AGENTS.md)
 
 ## License
