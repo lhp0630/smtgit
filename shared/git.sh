@@ -20,17 +20,17 @@ is_git_worktree() {
   [[ "$toplevel" == "$normalized" ]]
 }
 
-# Run git pull in dir. Prints progress. Returns git's exit status.
+# Run git pull --prune in dir. Prints progress. Returns git's exit status.
 # Caller decides whether to abort the batch on failure.
-git_pull() {
-  local dir="${1:?git_pull: dir required}"
+git_sync() {
+  local dir="${1:?git_sync: dir required}"
 
-  log_info "pulling $dir"
-  if git -C "$dir" pull; then
+  log_info "syncing $dir"
+  if git -C "$dir" pull --prune; then
     log_info "ok: $dir"
     return 0
   fi
 
-  log_error "pull failed: $dir"
+  log_error "sync failed: $dir"
   return 1
 }
