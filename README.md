@@ -100,7 +100,6 @@ See [docs/pull.md](docs/pull.md) for complete command behavior, discovery rules,
 ## Documentation
 
 - [Pull command reference](docs/pull.md)
-- [Release process](docs/release.md)
 - [Contributor and agent guidance](AGENTS.md)
 
 ## License
