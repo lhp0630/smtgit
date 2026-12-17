@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# smtgit — pull Git repos under a path by nesting depth (sdepth).
+# smtgit — sync Git repos under a path by nesting depth (sdepth).
 set -euo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
@@ -18,21 +18,21 @@ usage_root() {
 Usage: smtgit.sh <command> [options]
 
 Commands:
-  pull    Pull Git repositories under a path
+  sync    Sync Git repositories under a path
   help    Show help for smtgit or a specific command
 
 Run "smtgit.sh help <command>" for details.
 
 Examples:
-  bash smtgit.sh pull -p /path/to
-  bash smtgit.sh pull -p /path/to --sdepth 1
-  bash smtgit.sh pull -p . --sdepth 0
+  bash smtgit.sh sync -p /path/to
+  bash smtgit.sh sync -p /path/to --sdepth 1
+  bash smtgit.sh sync -p . --sdepth 0
   bash smtgit.sh help
-  bash smtgit.sh help pull
+  bash smtgit.sh help sync
 EOF
 }
 
-usage_pull() {
+usage_sync() {
   cat <<'EOF'
 Usage: smtgit.sh pull -p <path> [--sdepth <0|1>]
 
@@ -56,14 +56,14 @@ Path semantics:
 
 Examples:
   # Container of repos: pull first-level Git repos only
-  bash smtgit.sh pull -p /path/to
+  bash smtgit.sh sync -p /path/to
 
   # Same, explicit default depth
-  bash smtgit.sh pull -p /path/to --sdepth 1
+  bash smtgit.sh sync -p /path/to --sdepth 1
 
   # Current directory is a repo: pull it; with 0 also pull nested repos
-  bash smtgit.sh pull -p .
-  bash smtgit.sh pull -p . --sdepth 0
+  bash smtgit.sh sync -p .
+  bash smtgit.sh sync -p . --sdepth 0
 
 Example tree (--sdepth 1 on a container):
   /path/to
@@ -73,7 +73,7 @@ Example tree (--sdepth 1 on a container):
         nested/            <- has .git → skipped when sdepth is 1
           .git
 
-See docs/pull.md for the full workflow.
+See docs/sync.md for the full workflow.
 EOF
 }
 
@@ -84,8 +84,8 @@ cmd_help() {
     "")
       usage_root
       ;;
-    pull)
-      usage_pull
+    sync)
+      usage_sync
       ;;
     help)
       cat <<'EOF'
@@ -94,11 +94,11 @@ Usage: smtgit.sh help [command]
 Show general help, or help for a specific command.
 
 Commands with dedicated help:
-  pull
+  sync
 
 Examples:
   bash smtgit.sh help
-  bash smtgit.sh help pull
+  bash smtgit.sh help sync
 EOF
       ;;
     *)
@@ -122,14 +122,14 @@ validate_sdepth() {
 }
 
 # Pull one repo; increment counters named by ok_var / fail_var.
-_pull_one() {
+_sync_one() {
   local dir=$1
   local ok_var=$2
   local fail_var=$3
   local -n _ok_ref=$ok_var
   local -n _fail_ref=$fail_var
 
-  if git_pull "$dir"; then
+  if git_sync "$dir"; then
     _ok_ref=$((_ok_ref + 1))
   else
     _fail_ref=$((_fail_ref + 1))
@@ -137,7 +137,7 @@ _pull_one() {
 }
 
 # Discover repos under root at sdepth and pull each (root itself is never included).
-_pull_discovered() {
+_sync_discovered() {
   local root=$1
   local sdepth=$2
   local ok_var=$3
@@ -150,11 +150,11 @@ _pull_discovered() {
 
   for repo in "${repos[@]}"; do
     [[ -z "$repo" ]] && continue
-    _pull_one "$repo" "$ok_var" "$fail_var"
+    _sync_one "$repo" "$ok_var" "$fail_var"
   done
 }
 
-cmd_pull() {
+cmd_sync() {
   local path_arg=""
   local sdepth=1
   local root
@@ -180,12 +180,12 @@ cmd_pull() {
         shift 2
         ;;
       -h | --help)
-        usage_pull
+        usage_sync
         return 0
         ;;
       *)
-        log_error "unknown option for pull: $1"
-        usage_pull
+        log_error "unknown option for sync: $1"
+        usage_sync
         return 1
         ;;
     esac
@@ -193,7 +193,7 @@ cmd_pull() {
 
   if [[ -z "$path_arg" ]]; then
     log_error "missing required option: -p/--path"
-    usage_pull
+    usage_sync
     return 1
   fi
 
@@ -203,16 +203,16 @@ cmd_pull() {
   log_info "path=$root sdepth=$sdepth"
 
   if is_git_worktree "$root"; then
-    _pull_one "$root" ok fail
+    _sync_one "$root" ok fail
     if [[ "$sdepth" == "0" ]]; then
-      _pull_discovered "$root" 0 ok fail
+      _sync_discovered "$root" 0 ok fail
     fi
   else
-    _pull_discovered "$root" "$sdepth" ok fail
+    _sync_discovered "$root" "$sdepth" ok fail
   fi
 
   if (( ok == 0 && fail == 0 )); then
-    log_warn "no Git repositories found to pull"
+    log_warn "no Git repositories found to sync"
   fi
   log_info "done: $ok succeeded, $fail failed"
 
@@ -233,8 +233,8 @@ main() {
   shift || true
 
   case "$cmd" in
-    pull)
-      cmd_pull "$@"
+    sync)
+      cmd_sync "$@"
       ;;
     help | -h | --help)
       cmd_help "$@"
