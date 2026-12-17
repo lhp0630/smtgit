@@ -1,6 +1,10 @@
 # Trigger: push a version tag (e.g. v1.0.0). Creating a tag alone does NOT
 # create a GitHub Release — this workflow creates the Release and attaches
 # packaged archive assets.
+#
+# Examples:
+# git tag v1.0.0
+# git push origin v1.0.0
 name: Release
 
 on:
@@ -36,7 +40,7 @@ jobs:
           mkdir -p dist "${staging}"
 
           # Ship the runnable project tree (not .git / CI / local junk).
-          cp -a smtgit.sh shared docs README.md AGENTS.md "${staging}/"
+          cp -a smtgit.sh shared docs README.md "${staging}/"
           tar -czf "dist/${staging}.tar.gz" "${staging}"
           zip -qr "dist/${staging}.zip" "${staging}"
 
